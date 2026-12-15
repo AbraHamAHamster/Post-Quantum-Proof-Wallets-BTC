@@ -6,6 +6,8 @@ A Bitcoin Testnet4 wallet with an interactive 3D coin, encrypted local wallets, 
 
 ![Lattice Bitcoin wallet generator on desktop](docs/generator.png)
 
+[View the phone layout](docs/generator-mobile.png)
+
 ## Try it locally
 
 Use Node.js 24 and npm. No account, API token, extension or external wallet is required.
@@ -24,9 +26,9 @@ For development, use `npm run dev`. The production preview in `scripts/serve.mjs
 
 ## Create and recover a wallet
 
-1. Choose **Create wallet**, give it a name and use a unique password of at least 12 characters. Prefer a long, randomly generated passphrase.
-2. For an additional secret, select **Require an ML-KEM-768 key file**. Download the file and select it again to confirm that you have it. Move it to protected storage separate from the encrypted backup. The file contains a secret seed.
-3. Download the **Encrypted backup** after creation. Keep the password, backup and any key file safe. Lattice has no password reset or cloud recovery.
+1. On **Generator**, name your wallet and choose a unique password of at least 12 characters. Prefer a long, randomly generated passphrase.
+2. For an additional secret, enable **Post-quantum key file**. Download the file and select it again to confirm that you have it. Move it to protected storage separate from the encrypted backup. The file contains a secret seed.
+3. Select **Create wallet** and download the **Encrypted backup**. Keep the password, backup and any key file safe. Lattice has no password reset or cloud recovery.
 4. Test recovery in a separate browser profile using **Import wallet**. Supply the encrypted JSON backup, password and the separate key file if enabled. Compare the recovered address and fingerprint with your original records.
 
 Only encrypted Lattice backups are supported. Never paste a mainnet key or recovery phrase into this app. The demo has no wallet server. Clearing site data removes local access, and private windows may discard data when closed.
@@ -36,7 +38,7 @@ Only encrypted Lattice backups are supported. Never paste a mainnet key or recov
 | View | Actions |
 | --- | --- |
 | Generator | Create or import a wallet. Drag the coin or focus it and use the arrow keys. Double-click or press Home to reset. |
-| Portfolio | Review saved wallets, fetch confirmed and pending balances, and open **Receive** to copy an address, show its QR code, download another encrypted backup or remove a local wallet. |
+| Portfolio | Review saved wallets and their protection settings, fetch confirmed and pending balances, and open **Receive** to copy an address, show its QR code, download another encrypted backup or remove a local wallet. |
 | Send | Enter a Testnet4 address, amount in sats and a manual fee rate. Review the exact amount, change and fee before entering your password and choosing **Sign and broadcast**. |
 | Security | Sign a public message, download a proof or verify another person's proof against an independently shared ML-DSA fingerprint. |
 | Settings | Choose sats or tBTC, hide portfolio balances and disable the floating animation. |
@@ -73,9 +75,9 @@ To regenerate the WebGL first frame and this README screenshot, run `node script
 | [vault.ts](src/vault.ts) | Key generation, optional ML-KEM, authenticated backup format, scoped decryption, and ML-DSA proofs |
 | [bitcoin.ts](src/bitcoin.ts) | Testnet APIs, address checks, coin selection, fee estimation, funding transaction checks, signing and broadcast |
 | [storage.ts](src/storage.ts) | Browser persistence and duplicate handling |
-| [main.tsx](src/main.tsx), [Dialogs.tsx](src/Dialogs.tsx), [components.tsx](src/components.tsx) | Navigation, wallet forms, preferences, backups and QR display |
+| [main.tsx](src/main.tsx), [Dialogs.tsx](src/Dialogs.tsx), [WalletForm.tsx](src/WalletForm.tsx), [components.tsx](src/components.tsx) | Navigation, wallet forms, preferences, backups and QR display |
 | [Portfolio.tsx](src/Portfolio.tsx), [Send.tsx](src/Send.tsx), [Security.tsx](src/Security.tsx) | Portfolio, transaction review and proof workflows |
-| [Home.tsx](src/Home.tsx), [Artwork.tsx](src/Artwork.tsx), [coin.ts](src/coin.ts) | Responsive generator, procedural geometry, custom shaders, orbit artwork and accessible interaction |
+| [Home.tsx](src/Home.tsx), [Artwork.tsx](src/Artwork.tsx), [coin.ts](src/coin.ts) | Responsive generator, procedural geometry, custom shaders, dial artwork and keyboard controls |
 | [tests](tests) | Node cryptography and transaction tests plus Playwright browser workflows |
 
 Built with React, TypeScript, Vite, Three.js, Web Crypto, hash-wasm, the noble and scure libraries, qrcode.react and Lucide. The app bundles its fonts locally. See the [commit history](https://github.com/AbraHamAHamster/lattice-wallet/commits/main/) for implementation details.

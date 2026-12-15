@@ -17,6 +17,8 @@ try {
   await writeFile('public/coin.webp', Buffer.from(image.split(',')[1], 'base64'))
   await mkdir('docs', { recursive: true })
   await page.screenshot({ path: 'docs/generator.png', fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: 'docs/generator-mobile.png', fullPage: true })
 } finally {
   await browser.close()
 }
