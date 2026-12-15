@@ -37,5 +37,7 @@ test('P2WPKH transfer, independent proof, parent verification and fee checks', a
     { address: to, sats: 20000 },
     { address: from.address, sats: plan.change },
   ])
+  assert.throws(() => planPayment(from.address, to, 49590, 1, [coin]), /change output/)
+  assert.equal(planPayment(from.address, to, 49564, 1, [coin]).change, 294)
   assert.equal(planPayment(from.address, to, 49880, 1, [coin]).change, 0)
 })

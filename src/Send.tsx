@@ -161,6 +161,12 @@ function Payment({
               <dt>Change to this wallet</dt>
               <dd>{money(plan.change)}</dd>
             </dl>
+            {!plan.change && (
+              <small>
+                No change output. The fee includes any remainder below 294 sats after the estimated
+                base fee.
+              </small>
+            )}
             <fieldset disabled={!!busy}>
               <Password />
               {wallet.kem && <KeyPicker />}

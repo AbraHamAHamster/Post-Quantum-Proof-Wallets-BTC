@@ -102,6 +102,7 @@ export function planPayment(
     throw new Error('Choose a fee rate from 1 to 50 sat/vB.')
   const inputs: Coin[] = []
   let total = 0
+  let shortfall = 0
   for (const coin of coins) {
     if (inputs.length >= 50)
       throw new Error('Choose a smaller amount. This app supports up to 50 inputs.')
@@ -112,7 +113,11 @@ export function planPayment(
     const excess = total - amount
     if (excess < base * rate) continue
     const change = excess - (base + 31) * rate
-    if (change < 294 && excess - base * rate >= 294) continue
+    // Don't silently burn a spendable balance when it cannot pay for its own change output.
+    if (change < 294 && excess - base * rate >= 294) {
+      shortfall = 294 - change
+      continue
+    }
     return {
       from,
       to,
@@ -123,6 +128,10 @@ export function planPayment(
       change: change < 294 ? 0 : change,
     }
   }
+  if (shortfall)
+    throw new Error(
+      'Reduce the amount by at least ' + shortfall + ' sats to leave enough for a change output.',
+    )
   throw new Error('Insufficient confirmed funds for this amount and fee.')
 }
 export function verifyParent(raw: string, coin: Coin, address: string) {
