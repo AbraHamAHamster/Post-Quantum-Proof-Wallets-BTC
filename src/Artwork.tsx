@@ -137,6 +137,9 @@ export function Artwork() {
       .then(({ makeCoin }) => {
         if (!active || !canvas.current) return
         model.current = makeCoin(canvas.current)
+        if (canvas.current.parentElement) canvas.current.parentElement.style.transform = ''
+        const { x, y } = orientation.current
+        if (x || y) model.current.render(x, y)
         setReady(true)
       })
       .catch(() => {
@@ -176,6 +179,7 @@ export function Artwork() {
           }}
           onKeyDown={(e) => {
             if (e.key === 'Home') {
+              e.preventDefault()
               turn(-orientation.current.x, -orientation.current.y)
             } else if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
               e.preventDefault()
