@@ -156,25 +156,48 @@ export function Password({
     </div>
   )
 }
-export function FilePicker({ label, onChange }: { label: string; onChange?: () => void }) {
+export function FilePicker({
+  label,
+  onChange,
+  field = 'file',
+}: {
+  label: string
+  onChange?: (file?: File) => void
+  field?: string
+}) {
   const [name, set] = useState('')
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const form = ref.current?.form
+    const clear = () => set('')
+    form?.addEventListener('reset', clear)
+    return () => form?.removeEventListener('reset', clear)
+  }, [])
   return (
     <label className="picker">
       <FileUp size={21} />
       <span>{name || label}</span>
       <input
         type="file"
-        name="file"
+        ref={ref}
+        name={field}
         aria-label={label}
         accept="application/json,.json"
         required
         onChange={(e) => {
           set(e.target.files?.[0]?.name || '')
-          onChange?.()
+          onChange?.(e.target.files?.[0])
         }}
       />
     </label>
   )
+}
+export function KeyPicker() {
+  return <FilePicker field="keyFile" label="Select ML-KEM-768 key file" />
+}
+export function getKeyFile(data: FormData) {
+  const file = data.get('keyFile')
+  return file instanceof File && file.size ? file : null
 }
 export async function readFile(data: FormData, limit: number) {
   const file = data.get('file')

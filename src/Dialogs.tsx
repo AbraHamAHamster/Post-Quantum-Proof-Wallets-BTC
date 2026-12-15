@@ -19,11 +19,21 @@ import {
   Modal,
   Note,
   Password,
+  KeyPicker,
+  getKeyFile,
   Spinner,
   message,
   readFile,
+  save,
 } from './components'
-import { createWallet, restoreWallet, useKeysOnce, type Wallet } from './vault'
+import {
+  newKeyFile,
+  parseWallet,
+  createWallet,
+  restoreWallet,
+  useKeysOnce,
+  type Wallet,
+} from './vault'
 import { removeWallet, storeWallet } from './storage'
 import { EXPLORER } from './bitcoin'
 
@@ -47,6 +57,7 @@ type Props = {
 export function Dialogs({ dialog, change, count, reload, preferences, update }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [requiresKey, setRequiresKey] = useState(false)
   const close = () => change(null)
   let title: string, body: ReactNode
   if (dialog === 'create' || dialog === 'import') {
@@ -69,9 +80,15 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
             try {
               if (fresh && password !== data.get('confirm'))
                 throw new Error('Passwords do not match.')
+              const keyFile = getKeyFile(data)
+              if (requiresKey && !keyFile) throw new Error('Select your ML-KEM-768 key file.')
               const wallet = fresh
-                ? await createWallet(String(data.get('wallet')), password)
-                : await restoreWallet(await readFile(data, 4096), password)
+                ? await createWallet(
+                    String(data.get('wallet')),
+                    password,
+                    requiresKey ? keyFile : null,
+                  )
+                : await restoreWallet(await readFile(data, 4096), password, keyFile)
               storeWallet(wallet)
               reload()
               change({ mode: fresh ? 'created' : 'restored', wallet })
@@ -95,10 +112,56 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
                 />
               </label>
             ) : (
-              <FilePicker label="Select encrypted backup" />
+              <FilePicker
+                label="Select encrypted backup"
+                onChange={async (file) => {
+                  setError('')
+                  setRequiresKey(false)
+                  if (!file) return
+                  try {
+                    if (file.size > 4096) throw new Error('Select a Lattice backup file.')
+                    setRequiresKey(!!parseWallet(await file.text()).kem)
+                  } catch (err) {
+                    setError(message(err))
+                  }
+                }}
+              />
             )}
             <Password fresh={fresh} />
             {fresh && <Password fresh name="confirm" label="Confirm password" />}
+            {fresh && (
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  checked={requiresKey}
+                  onChange={(e) => setRequiresKey(e.target.checked)}
+                />
+                Require an ML-KEM-768 key file
+              </label>
+            )}
+            {requiresKey && (
+              <>
+                <small>
+                  {fresh
+                    ? 'Download a new secret file, then select it below to confirm you have it. '
+                    : ''}
+                  Keep this file separate from the backup. You need it and your password to recover
+                  or sign. Lost files cannot be replaced.
+                </small>
+                {fresh && (
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() =>
+                      save('lattice-' + crypto.randomUUID().slice(0, 8) + '.key', newKeyFile())
+                    }
+                  >
+                    Download new key file
+                  </button>
+                )}
+                <KeyPicker />
+              </>
+            )}
             <Note>
               {fresh
                 ? 'Save a backup and your password separately. There is no password reset. '
@@ -201,6 +264,9 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
             Removing <strong>{wallet.name}</strong> deletes its encrypted keys from this browser.
             Recovery requires a backup file and the password.
           </p>
+          {wallet.kem && (
+            <small>ML-KEM-768 enabled. Keep your separate key file for recovery.</small>
+          )}
           <Backup wallet={wallet} />
           <form
             onSubmit={async (e) => {
@@ -209,7 +275,12 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
               setBusy(true)
               setError('')
               try {
-                await useKeysOnce(wallet, String(data.get('password')), () => true)
+                await useKeysOnce(
+                  wallet,
+                  String(data.get('password')),
+                  () => true,
+                  getKeyFile(data),
+                )
                 removeWallet(wallet)
                 reload()
                 close()
@@ -222,6 +293,7 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
           >
             <fieldset disabled={busy}>
               <Password />
+              {wallet.kem && <KeyPicker />}
               <label className="consent">
                 <input type="checkbox" required />I have my backup or accept losing this wallet.
               </label>
@@ -269,6 +341,9 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
               Share the fingerprint through a trusted channel so others can verify your off-chain
               proofs. Only send Testnet4 coins to this address.
             </small>
+          )}
+          {wallet.kem && (
+            <small>ML-KEM-768 enabled. Keep your separate key file for recovery.</small>
           )}
           <Backup wallet={wallet} />
           {details ? (

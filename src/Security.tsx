@@ -10,6 +10,8 @@ import {
   Note,
   PageTitle,
   Password,
+  KeyPicker,
+  getKeyFile,
   SelectWallet,
   Spinner,
   message,
@@ -42,6 +44,11 @@ export function Security(props: Props) {
             could break that system could bypass the local signing layer. Never use this prototype
             for real funds.
           </p>
+          <Note>
+            For extra protection, select “Require an ML-KEM-768 key file” during creation. Its
+            shared secret contributes to the key that encrypts both private identities. Store the
+            file separately from your backup.
+          </Note>
           {layers.map((l, i) => (
             <div key={l.title} className="article">
               <Sculpture kind={i} />
@@ -102,8 +109,11 @@ function Signer({ wallets, wallet, choose }: Props & { wallet: Wallet }) {
         pass.value = ''
         try {
           setProof(
-            await useKeysOnce(wallet, String(data.get('password')), (keys) =>
-              makeProof(keys, 'message', String(data.get('text'))),
+            await useKeysOnce(
+              wallet,
+              String(data.get('password')),
+              (keys) => makeProof(keys, 'message', String(data.get('text'))),
+              getKeyFile(data),
             ),
           )
         } catch (err) {
@@ -147,6 +157,7 @@ function Signer({ wallets, wallet, choose }: Props & { wallet: Wallet }) {
         ) : (
           <>
             <Password />
+            {wallet.kem && <KeyPicker />}
             <small>
               The proof includes your full message and public signing key. Keep secrets out of the
               message.

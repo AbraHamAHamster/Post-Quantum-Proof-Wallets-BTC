@@ -18,6 +18,8 @@ import {
   Note,
   PageTitle,
   Password,
+  KeyPicker,
+  getKeyFile,
   SelectWallet,
   Spinner,
   message,
@@ -73,14 +75,14 @@ function Payment({
       setBusy('')
     }
   }
-  const confirm = async (password: string) => {
+  const confirm = async (password: string, file: File | null) => {
     if (!plan || busy) return
     setError('')
     setBusy('Checking inputs…')
     try {
       await validatePlan(plan)
       setBusy('Signing locally…')
-      const signed = await signPayment(wallet, password, plan)
+      const signed = await signPayment(wallet, password, plan, file)
       setBusy('Broadcasting…')
       try {
         await broadcast(signed)
@@ -140,9 +142,10 @@ function Payment({
             key="review"
             onSubmit={(e) => {
               e.preventDefault()
-              const pw = String(new FormData(e.currentTarget).get('password'))
+              const data = new FormData(e.currentTarget)
+              const pw = String(data.get('password'))
               e.currentTarget.reset()
-              void confirm(pw)
+              void confirm(pw, getKeyFile(data))
             }}
           >
             <h2>Review transaction</h2>
@@ -160,6 +163,7 @@ function Payment({
             </dl>
             <fieldset disabled={!!busy}>
               <Password />
+              {wallet.kem && <KeyPicker />}
               <Note>
                 Confirming sends this signed transaction to mempool.space for broadcast on Testnet4.
                 A broadcast cannot be undone here.

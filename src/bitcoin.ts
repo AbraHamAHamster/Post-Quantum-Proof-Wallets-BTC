@@ -150,7 +150,7 @@ export async function validatePlan(plan: Plan) {
     verifyParent(raw.trim(), c, plan.from)
   }
 }
-export async function signPayment(w: Wallet, password: string, p: Plan) {
+export async function signPayment(w: Wallet, password: string, p: Plan, file?: File | null) {
   const checked = planPayment(w.address, p.to, p.amount, p.rate, p.inputs)
   if (
     p.from !== w.address ||
@@ -159,25 +159,30 @@ export async function signPayment(w: Wallet, password: string, p: Plan) {
     checked.change !== p.change
   )
     throw new Error('Payment details changed. Review again.')
-  return useKeysOnce(w, password, (keys) => {
-    const { script } = bitcoinKeyInfo(keys.bitcoin)
-    const tx = new Transaction()
-    for (const input of p.inputs) {
-      tx.addInput({
-        txid: input.txid,
-        index: input.vout,
-        witnessUtxo: { script, amount: BigInt(input.value) },
-      })
-    }
-    tx.addOutputAddress(p.to, BigInt(p.amount), TEST_NETWORK)
-    if (p.change) tx.addOutputAddress(w.address, BigInt(p.change), TEST_NETWORK)
-    if (tx.fee !== BigInt(p.fee) || tx.sign(keys.bitcoin) !== p.inputs.length)
-      throw new Error('Signing failed.')
-    tx.finalize()
-    if (tx.vsize * p.rate > p.fee) throw new Error('Fee estimate failed.')
-    const raw = hex.encode(tx.extract())
-    return { txid: tx.id, raw, proof: makeProof(keys, 'transaction', raw) }
-  })
+  return useKeysOnce(
+    w,
+    password,
+    (keys) => {
+      const { script } = bitcoinKeyInfo(keys.bitcoin)
+      const tx = new Transaction()
+      for (const input of p.inputs) {
+        tx.addInput({
+          txid: input.txid,
+          index: input.vout,
+          witnessUtxo: { script, amount: BigInt(input.value) },
+        })
+      }
+      tx.addOutputAddress(p.to, BigInt(p.amount), TEST_NETWORK)
+      if (p.change) tx.addOutputAddress(w.address, BigInt(p.change), TEST_NETWORK)
+      if (tx.fee !== BigInt(p.fee) || tx.sign(keys.bitcoin) !== p.inputs.length)
+        throw new Error('Signing failed.')
+      tx.finalize()
+      if (tx.vsize * p.rate > p.fee) throw new Error('Fee estimate failed.')
+      const raw = hex.encode(tx.extract())
+      return { txid: tx.id, raw, proof: makeProof(keys, 'transaction', raw) }
+    },
+    file,
+  )
 }
 export async function broadcast(signed: { raw: string; txid: string }) {
   const result = await call('tx', signed.raw)
