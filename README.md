@@ -8,20 +8,23 @@ A Bitcoin Testnet4 wallet with an interactive 3D coin, encrypted local wallets, 
 
 [View the phone layout](docs/generator-mobile.png)
 
-## Open the website without a server
+## Import into Lovable
 
-[Download the standalone wallet ZIP](https://raw.githubusercontent.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC/main/docs/Lattice-Testnet4.zip), extract it, and open **Lattice-Testnet4.html** in a desktop browser. The interface, fonts and interactive coin are bundled. No install or sign-in is needed. Balance checks and payment broadcasts still require internet access.
+This is the editable Lattice source for Lovable, based on commit e8e702c. The project runs entirely in the browser. It has no database, login service, user records, environment secrets or server-side wallet endpoints to migrate. The local preview server only serves static files.
 
-Use this copy for Testnet4 experiments only. Browser storage for local files varies by browser and location. Export an encrypted backup and keep any key file separately before moving the file or clearing browser data. If your browser blocks local files, use the local server below.
+1. In Lovable, use **+ → Import project to Lovable → Upload code** and select the source ZIP.
+2. Keep the project on Bitcoin Testnet4. Keep wallet creation, password handling, backup recovery, transaction signing and proof verification in the browser. Never transmit private keys, passwords, secret key files or backup files to a server.
+3. Preserve the Generator, Portfolio, Send and Security views, the interactive coin, the charcoal theme and the orange accent. The two screenshots above show the intended layout.
+4. Use temporary test data to check the migrated build. A fresh project origin starts with empty browser storage. The optional ML-KEM key file protects local secrets and ML-DSA proofs are verified off-chain. Bitcoin still uses its standard transaction signatures.
 
-Run `npm run build:standalone` after `npm ci` to regenerate the ZIP from source.
+The source export excludes the prebuilt standalone HTML archive. Run `npm run build:standalone` before the browser suite to recreate its test fixture.
 
 ## Try it locally
 
 Use Node.js 24 and npm. No account, API token, extension or external wallet is required.
 
 ```sh
-git clone https://github.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC.git
+git clone --branch lovable-import https://github.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC.git
 cd Post-Quantum-Proof-Wallets-BTC
 npm ci
 npm run build
@@ -67,6 +70,7 @@ The same verifier reads transaction proofs. Download them from the result screen
 ```sh
 npm test
 npm run build
+npm run build:standalone
 npx playwright install chromium
 npm run test:e2e
 npm audit
