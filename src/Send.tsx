@@ -32,7 +32,7 @@ type Signed = Awaited<ReturnType<typeof signPayment>>
 export function Send(props: AccountProps & { wallet?: Wallet }) {
   return (
     <main className="wrap page">
-      <PageTitle tag="Bitcoin Testnet4" title="Send bitcoin" />
+      <PageTitle title="Send bitcoin" />
       {props.wallet ? (
         <Payment {...props} wallet={props.wallet} key={props.wallet.address} />
       ) : (
@@ -283,8 +283,7 @@ function Payment({
           <div>
             <h3>Bitcoin transaction</h3>
             <p>
-              Your browser signs a standard SegWit payment with secp256k1. Bitcoin only enforces
-              this signature.
+              Bitcoin checks the standard secp256k1 signature your browser creates for this payment.
             </p>
           </div>
         </div>
@@ -293,14 +292,13 @@ function Payment({
           <div>
             <h3>Off-chain proof</h3>
             <p>
-              ML-DSA-65 signs the same transaction locally. Share the proof with someone who already
-              knows your signing fingerprint.
+              Lattice signs a separate ML-DSA-65 proof. Someone with your trusted fingerprint can
+              verify it. Bitcoin doesn’t check this proof.
             </p>
           </div>
         </div>
         <Note>
-          Test coins only. Confirm that the recipient uses Testnet4. This address format is shared
-          across test networks.
+          Confirm that the recipient uses Testnet4. Other test networks share this address format.
         </Note>
       </aside>
     </div>

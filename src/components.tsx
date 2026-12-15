@@ -8,11 +8,12 @@ import {
   FileUp,
   Info,
   LoaderCircle,
-  LockKeyhole,
+  Plus,
+  Upload,
   WalletCards,
   X,
 } from 'lucide-react'
-import { WalletButtons, type Open } from './Home'
+import type { Open } from './Home'
 import type { Wallet } from './vault'
 
 export const short = (address: string) => address.slice(0, 9) + '…' + address.slice(-7)
@@ -134,7 +135,6 @@ export function Password({
     <div>
       <label htmlFor={name}>{label}</label>
       <div className="input-icon">
-        <LockKeyhole size={17} />
         <input
           required
           minLength={12}
@@ -143,7 +143,13 @@ export function Password({
           id={name}
           type={show ? 'text' : 'password'}
           autoComplete={fresh ? 'new-password' : 'current-password'}
-          placeholder={fresh ? 'At least 12 characters' : 'Enter your password'}
+          placeholder={
+            name === 'confirm'
+              ? 'Re-enter your password'
+              : fresh
+                ? 'At least 12 characters'
+                : 'Enter your password'
+          }
         />
         <button
           type="button"
@@ -235,36 +241,32 @@ export function SelectWallet({
 export function Empty({ open }: { open: Open }) {
   return (
     <div className="empty panel">
-      <WalletCards size={42} />
+      <WalletCards size={32} />
       <h2>No wallets yet</h2>
-      <p>Create a Testnet4 wallet or restore an encrypted Lattice backup in this browser.</p>
+      <p>Create a Testnet4 wallet or import a Lattice backup.</p>
       <WalletButtons open={open} />
     </div>
   )
 }
-export function PageTitle({
-  title,
-  tag,
-  children,
-}: {
-  title: string
-  tag: string
-  children?: ReactNode
-}) {
+export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="page-heading">
-      <div>
-        <div className="eyebrow">
-          <span className="slashes">
-            <i />
-            <i />
-            <i />
-          </span>
-          {tag}
-        </div>
-        <h1>{title}</h1>
-      </div>
+      <h1>{title}</h1>
       {children}
+    </div>
+  )
+}
+export function WalletButtons({ open }: { open: Open }) {
+  return (
+    <div className="actions">
+      <button className="primary" onClick={() => open('create')}>
+        <Plus size={18} />
+        Create wallet
+      </button>
+      <button className="secondary" onClick={() => open('import')}>
+        <Upload size={16} />
+        Import wallet
+      </button>
     </div>
   )
 }

@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { ArrowUpRight, CheckCircle2, Download, PenLine, ShieldCheck } from 'lucide-react'
-import { layers, repo, type Open } from './Home'
-import { Sculpture } from './Artwork'
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  PenLine,
+  ShieldCheck,
+} from 'lucide-react'
+import { repo, type Open } from './Home'
 import { makeProof, useKeysOnce, verifyProof, type Proof, type Wallet } from './vault'
 import {
   Code,
@@ -20,12 +26,30 @@ import {
   money,
 } from './components'
 
+const safeguards = [
+  [
+    'Post-quantum signatures',
+    'ML-DSA-65 signs messages and transaction receipts with a separate key. Compare the signer’s fingerprint through a channel you trust before verifying a proof.',
+  ],
+  [
+    'Optional key file',
+    'Enable the post-quantum key file when creating a wallet. ML-KEM-768 adds a secret you need alongside your password to restore or sign. Store the file separately from your backup.',
+  ],
+  [
+    'Local encryption',
+    'AES-256-GCM encrypts the Bitcoin private key and signing seed together. When you unlock your wallet, Lattice also checks for changes to the stored name, address and fingerprint.',
+  ],
+  [
+    'Password protection',
+    'Argon2id uses a unique salt, three passes and 64 MiB of memory to derive an encryption key from your password. Choose a long, unique passphrase. It cannot be reset.',
+  ],
+]
 type Props = { wallets: Wallet[]; wallet?: Wallet; choose: (w: Wallet) => void; open: Open }
 export function Security(props: Props) {
   const [verify, set] = useState(!props.wallet)
   return (
     <main className="wrap page">
-      <PageTitle title="Security" tag="How it works">
+      <PageTitle title="Security">
         <a
           href={repo + '/blob/main/SECURITY.md'}
           target="_blank"
@@ -37,30 +61,8 @@ export function Security(props: Props) {
         </a>
       </PageTitle>
       <div className="columns security">
-        <div className="stack">
-          <h2>Where protection applies</h2>
-          <p>
-            Bitcoin Testnet4 spending uses standard secp256k1 signatures. A quantum attacker who
-            could break that system could bypass the local signing layer. Never use this prototype
-            for real funds.
-          </p>
-          <Note>
-            For extra protection, select “Require an ML-KEM-768 key file” during creation. Its
-            shared secret contributes to the key that encrypts both private identities. Store the
-            file separately from your backup.
-          </Note>
-          {layers.map((l, i) => (
-            <div key={l.title} className="article">
-              <Sculpture kind={i} />
-              <div>
-                <h3>{l.title}</h3>
-                <p>{l.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
         <div className="panel form-panel">
-          <h2>Signature lab</h2>
+          <h2>Off-chain signatures</h2>
           <div className="tabs">
             <button aria-pressed={!verify} onClick={() => set(false)}>
               Sign message
@@ -85,6 +87,22 @@ export function Security(props: Props) {
             </div>
           )}
         </div>
+        <aside className="security-guide">
+          <h2>Wallet protection</h2>
+          <p>
+            Bitcoin checks standard secp256k1 signatures. The post-quantum features protect local
+            keys and off-chain proofs. They can’t stop a quantum attack on Bitcoin itself.
+          </p>
+          {safeguards.map(([title, description]) => (
+            <details key={title}>
+              <summary>
+                {title}
+                <ChevronDown size={17} />
+              </summary>
+              <p>{description}</p>
+            </details>
+          ))}
+        </aside>
       </div>
     </main>
   )
@@ -201,8 +219,8 @@ function Verifier() {
     >
       <fieldset disabled={busy}>
         <p>
-          Verify a message or transaction proof on this device. Get the sender’s ML-DSA fingerprint
-          separately, through a channel you trust.
+          Check a message or transaction proof against the sender’s fingerprint. Get the fingerprint
+          separately from someone you trust.
         </p>
         <FilePicker label="Select proof file" />
         <label>

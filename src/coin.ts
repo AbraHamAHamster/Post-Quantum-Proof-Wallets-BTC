@@ -155,7 +155,7 @@ const fragmentShader = `
  float x=V.x, y=V.y;
  float angle=atan(P.y,P.x);
  float radius=length(P.xy);
- float face=smoothstep(.97,1.,abs(n.z)*.18+.86);
+
  float spec=sin(10.*r.x+5.*r.y+1.5)+sin(8.*r.z-4.*r.y);
  float stripe=r.y*.68+r.x*.62+r.z*.32;
  float c=.18+.24*(spec*.5+.5)+.41*box(stripe,-.33,.14,.035)+.61*box(stripe,.52,.88,.04);
@@ -166,7 +166,7 @@ const fragmentShader = `
  float orient=atan(n.x,n.z);
  float slope=.73*x+.61*y-.32*orient;
  if(part==1.){
- // stamped disc, recessed markings and satin specular lobes
+ // Graphite disc with etched grooves and a brushed finish.
  float marks=texture2D(etch,P.xy*.5+.5).r;
  float glare=.5+.5*cos(2.*angle+1.9);
  float brushed=.52+.26*cos(slope*4.5+1.25)+.16*glare;
@@ -188,14 +188,21 @@ const fragmentShader = `
  }
  if(part==4.)c=.10;
  if(part==5.)c*=.87;
- vec3 color=vec3(c*.986,c,c*1.023);
- // softbox at the top left, green bounce from the base
- color+=vec3(.17)*smoothstep(.68,1.09,y-x*.19);
- float light=clamp((-y+.26*x-.32)*1.65,0.,1.);
- float bounce=part==1.?light*.62:light*(.8+.45*max(-n.y,0.));
- color=mix(color,vec3(.73,1.,.27)*(c+.13),bounce);
- color+=vec3(.41,.74,.08)*pow(light,4.)*(.35+.5*c);
- gl_FragColor=vec4(color+grain*.032,1.);
+ // Keep only the raised emblem in color. Broad specular bands light the black metal.
+ float key=smoothstep(.16,1.1,y-.55*x);
+ float graphite=clamp(.045+c*.23+key*.17,0.,1.);
+ if(part==1.) graphite=.04+max(c,0.)*.285+key*.10;
+ if(part==2.) graphite=.035+pow(max(c,0.),1.32)*.46;
+ if(part==0.) graphite=.04+pow(max(c,0.),1.7)*.46;
+ if(part==4.) graphite=.016;
+ vec3 color=vec3(graphite);
+ if(part==3.){
+  color=vec3(.98,.485,.055)*(.83+.21*c)+vec3(.16,.24,.23)*max(0.,c-.55);
+ }
+ if(part==5.){
+  color=vec3(.94,.38,.025)*(.40+.77*c)+vec3(.07,.25,.45)*max(0.,c-.76);
+ }
+ gl_FragColor=vec4(color+grain*.018,1.);
  }`
 
 export function makeCoin(canvas: HTMLCanvasElement) {
@@ -280,7 +287,7 @@ export function makeCoin(canvas: HTMLCanvasElement) {
     g.add(shade)
   }
   const render = (x = 0, y = 0) => {
-    model.rotation.set(-0.26 + y, -0.56 + x, -0.28, 'YXZ')
+    model.rotation.set(-0.24 + y, 0.52 + x, -0.26, 'YXZ')
     renderer.render(scene, camera)
   }
   renderer.setSize(900, 900, false)

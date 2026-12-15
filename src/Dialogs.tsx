@@ -1,21 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  CircleDot,
-  Lock,
-  ShieldCheck,
-  Trash2,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CheckCircle2, CircleDot, Trash2 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { Sculpture } from './Artwork'
-import { layers } from './Home'
+import { WalletForm } from './WalletForm'
 import {
   Backup,
   Code,
   ErrorText,
-  FilePicker,
   Modal,
   Note,
   Password,
@@ -23,18 +13,9 @@ import {
   getKeyFile,
   Spinner,
   message,
-  readFile,
-  save,
 } from './components'
-import {
-  newKeyFile,
-  parseWallet,
-  createWallet,
-  restoreWallet,
-  useKeysOnce,
-  type Wallet,
-} from './vault'
-import { removeWallet, storeWallet } from './storage'
+import { useKeysOnce, type Wallet } from './vault'
+import { removeWallet } from './storage'
 import { EXPLORER } from './bitcoin'
 
 export type Preferences = { btc: boolean; hide: boolean; motion: boolean }
@@ -43,7 +24,6 @@ export type DialogType =
   | 'import'
   | 'settings'
   | 'network'
-  | number
   | { mode: 'created' | 'restored' | 'details' | 'remove'; wallet: Wallet }
 type Props = {
   dialog: DialogType
@@ -57,125 +37,22 @@ type Props = {
 export function Dialogs({ dialog, change, count, reload, preferences, update }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [requiresKey, setRequiresKey] = useState(false)
   const close = () => change(null)
   let title: string, body: ReactNode
   if (dialog === 'create' || dialog === 'import') {
     const fresh = dialog === 'create'
     title = fresh ? 'Create wallet' : 'Import wallet'
     body = (
-      <>
-        <p>
-          {fresh
-            ? 'Generate a Testnet4 address and a separate ML-DSA-65 signing key in this browser.'
-            : 'Restore both keys from an encrypted Lattice backup. Other wallets and seed phrases are unsupported.'}
-        </p>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault()
-            const data = new FormData(e.currentTarget)
-            const password = String(data.get('password'))
-            setError('')
-            setBusy(true)
-            try {
-              if (fresh && password !== data.get('confirm'))
-                throw new Error('Passwords do not match.')
-              const keyFile = getKeyFile(data)
-              if (requiresKey && !keyFile) throw new Error('Select your ML-KEM-768 key file.')
-              const wallet = fresh
-                ? await createWallet(
-                    String(data.get('wallet')),
-                    password,
-                    requiresKey ? keyFile : null,
-                  )
-                : await restoreWallet(await readFile(data, 4096), password, keyFile)
-              storeWallet(wallet)
-              reload()
-              change({ mode: fresh ? 'created' : 'restored', wallet })
-            } catch (err) {
-              setError(message(err))
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          <fieldset disabled={busy}>
-            {fresh ? (
-              <label>
-                Wallet name
-                <input
-                  name="wallet"
-                  autoComplete="off"
-                  required
-                  maxLength={40}
-                  defaultValue={'Wallet ' + (count + 1)}
-                />
-              </label>
-            ) : (
-              <FilePicker
-                label="Select encrypted backup"
-                onChange={async (file) => {
-                  setError('')
-                  setRequiresKey(false)
-                  if (!file) return
-                  try {
-                    if (file.size > 4096) throw new Error('Select a Lattice backup file.')
-                    setRequiresKey(!!parseWallet(await file.text()).kem)
-                  } catch (err) {
-                    setError(message(err))
-                  }
-                }}
-              />
-            )}
-            <Password fresh={fresh} />
-            {fresh && <Password fresh name="confirm" label="Confirm password" />}
-            {fresh && (
-              <label className="consent">
-                <input
-                  type="checkbox"
-                  checked={requiresKey}
-                  onChange={(e) => setRequiresKey(e.target.checked)}
-                />
-                Require an ML-KEM-768 key file
-              </label>
-            )}
-            {requiresKey && (
-              <>
-                <small>
-                  {fresh
-                    ? 'Download a new secret file, then select it below to confirm you have it. '
-                    : ''}
-                  Keep this file separate from the backup. You need it and your password to recover
-                  or sign. Lost files cannot be replaced.
-                </small>
-                {fresh && (
-                  <button
-                    className="secondary"
-                    type="button"
-                    onClick={() =>
-                      save('lattice-' + crypto.randomUUID().slice(0, 8) + '.key', newKeyFile())
-                    }
-                  >
-                    Download new key file
-                  </button>
-                )}
-                <KeyPicker />
-              </>
-            )}
-            <Note>
-              {fresh
-                ? 'Save a backup and your password separately. There is no password reset. '
-                : ''}
-              Test coins only. Bitcoin spending still uses standard signatures.
-            </Note>
-            <ErrorText error={error} />
-            <button className="primary">
-              {busy ? <Spinner /> : <Lock size={17} />}
-              {busy ? 'Processing…' : title}
-            </button>
-          </fieldset>
-        </form>
-      </>
+      <WalletForm
+        fresh={fresh}
+        busy={busy}
+        setBusy={setBusy}
+        count={count}
+        onSuccess={(wallet) => {
+          reload()
+          change({ mode: fresh ? 'created' : 'restored', wallet })
+        }}
+      />
     )
   } else if (dialog === 'network') {
     title = 'Bitcoin Testnet4'
@@ -203,7 +80,6 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
     title = 'Settings'
     body = (
       <>
-        <p>Display preferences for this browser.</p>
         <label>
           Balance unit
           <select
@@ -217,6 +93,7 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
         <label className="switch">
           Hide portfolio balances
           <input
+            className="toggle"
             type="checkbox"
             checked={preferences.hide}
             onChange={() => update({ ...preferences, hide: !preferences.hide })}
@@ -225,6 +102,7 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
         <label className="switch">
           Floating coin animation
           <input
+            className="toggle"
             type="checkbox"
             checked={preferences.motion}
             onChange={() => update({ ...preferences, motion: !preferences.motion })}
@@ -237,21 +115,6 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
         <button className="primary" onClick={close}>
           Done
         </button>
-      </>
-    )
-  } else if (typeof dialog === 'number') {
-    title = layers[dialog].title
-    body = (
-      <>
-        <div className="layer">
-          <Sculpture kind={dialog} />
-          <h3>{layers[dialog].label}</h3>
-        </div>
-        <p>{layers[dialog].description}</p>
-        <a className="secondary" href="#security" onClick={close}>
-          Explore security
-          <ArrowRight size={16} />
-        </a>
       </>
     )
   } else {
@@ -333,8 +196,8 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
           <Code label="ML-DSA-65 fingerprint" text={wallet.fingerprint} />
           {!details ? (
             <Note>
-              Download an encrypted backup now. Clearing this browser or changing sites removes
-              access. Keep your password somewhere separate.
+              Save your encrypted backup before clearing site data. Keep your password separately.
+              It can’t be reset.
             </Note>
           ) : (
             <small>
@@ -363,10 +226,6 @@ export function Dialogs({ dialog, change, count, reload, preferences, update }: 
   }
   return (
     <Modal close={close} busy={busy}>
-      <div className="eyebrow">
-        <ShieldCheck size={16} />
-        Lattice · Testnet4
-      </div>
       <h2 id="dialog-title">{title}</h2>
       {body}
     </Modal>

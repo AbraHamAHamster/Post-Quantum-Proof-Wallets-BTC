@@ -1,7 +1,23 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff, RefreshCw, WalletMinimal } from 'lucide-react'
-import { WalletButtons } from './Home'
-import { Empty, ErrorText, PageTitle, Spinner, money, short, message } from './components'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  WalletMinimal,
+  LockKeyhole,
+} from 'lucide-react'
+import {
+  WalletButtons,
+  Empty,
+  ErrorText,
+  PageTitle,
+  Spinner,
+  money,
+  short,
+  message,
+} from './components'
 import type { Wallet } from './vault'
 import type { Balance } from './bitcoin'
 import type { Preferences, DialogType } from './Dialogs'
@@ -35,9 +51,7 @@ export function Portfolio({
   const lastSync = known.length ? Math.min(...known.map((w) => balances[w.address].timestamp)) : 0
   return (
     <main className="wrap page">
-      <PageTitle tag="Local wallets" title="Portfolio">
-        {!!wallets.length && <WalletButtons open={open} />}
-      </PageTitle>
+      <PageTitle title="Portfolio">{!!wallets.length && <WalletButtons open={open} />}</PageTitle>
       {!wallets.length ? (
         <Empty open={open} />
       ) : (
@@ -84,11 +98,17 @@ export function Portfolio({
           <h2 className="list-heading">
             My wallets <span>{wallets.length}</span>
           </h2>
-          <div className="wallet-list">
+          <div className="wallet-list" role="list" aria-label="Wallets">
+            <div className="column-labels" aria-hidden="true">
+              <span>Wallet</span>
+              <span>Protection</span>
+              <span>Balance</span>
+              <span>Actions</span>
+            </div>
             {wallets.map((w) => {
               const b = balances[w.address]
               return (
-                <div className="panel wallet-row" key={w.address}>
+                <div className="wallet-row" role="listitem" key={w.address}>
                   <button className="identity" onClick={() => open({ mode: 'details', wallet: w })}>
                     <span className="tile">
                       <WalletMinimal size={22} />
@@ -98,6 +118,10 @@ export function Portfolio({
                       <code>{short(w.address)}</code>
                     </span>
                   </button>
+                  <div className="protection">
+                    <LockKeyhole size={13} />
+                    {w.kem ? 'Password + key file' : 'Password only'}
+                  </div>
                   <div className="amount">
                     <strong>{format(b?.confirmed)}</strong>
                     <small>
@@ -106,13 +130,13 @@ export function Portfolio({
                   </div>
                   <div className="actions">
                     <button
-                      className="secondary"
+                      className="receive-action"
                       onClick={() => open({ mode: 'details', wallet: w })}
                     >
                       <ArrowDownLeft size={17} />
                       Receive
                     </button>
-                    <a className="primary" href="#send" onClick={() => choose(w)}>
+                    <a className="send-action" href="#send" onClick={() => choose(w)}>
                       <ArrowUpRight size={17} />
                       Send
                     </a>

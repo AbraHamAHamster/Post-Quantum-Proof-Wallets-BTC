@@ -93,7 +93,7 @@ function App() {
         </div>
       )}
       {page === 'generator' ? (
-        <Home open={open} />
+        <Home open={open} count={wallets.length} reload={reload} />
       ) : page === 'portfolio' ? (
         <Portfolio {...props} preferences={preferences} update={update} />
       ) : page === 'send' ? (
