@@ -10,7 +10,7 @@ A Bitcoin Testnet4 wallet with an interactive 3D coin, encrypted local wallets, 
 
 ## Open the website without a server
 
-[Download the standalone wallet ZIP](https://raw.githubusercontent.com/AbraHamAHamster/lattice-wallet/main/docs/Lattice-Testnet4.zip), extract it, and open **Lattice-Testnet4.html** in a desktop browser. The interface, fonts and interactive coin are bundled. No install or sign-in is needed. Balance checks and payment broadcasts still require internet access.
+[Download the standalone wallet ZIP](https://raw.githubusercontent.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC/main/docs/Lattice-Testnet4.zip), extract it, and open **Lattice-Testnet4.html** in a desktop browser. The interface, fonts and interactive coin are bundled. No install or sign-in is needed. Balance checks and payment broadcasts still require internet access.
 
 Use this copy for Testnet4 experiments only. Browser storage for local files varies by browser and location. Export an encrypted backup and keep any key file separately before moving the file or clearing browser data. If your browser blocks local files, use the local server below.
 
@@ -21,8 +21,8 @@ Run `npm run build:standalone` after `npm ci` to regenerate the ZIP from source.
 Use Node.js 24 and npm. No account, API token, extension or external wallet is required.
 
 ```sh
-git clone https://github.com/AbraHamAHamster/lattice-wallet.git
-cd lattice-wallet
+git clone https://github.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC.git
+cd Post-Quantum-Proof-Wallets-BTC
 npm ci
 npm run build
 npm start
@@ -88,4 +88,4 @@ To regenerate the WebGL first frame and this README screenshot, run `node script
 | [Home.tsx](src/Home.tsx), [Artwork.tsx](src/Artwork.tsx), [coin.ts](src/coin.ts) | Responsive generator, procedural geometry, custom shaders, dial artwork and keyboard controls |
 | [tests](tests) | Node cryptography and transaction tests plus Playwright browser workflows |
 
-Built with React, TypeScript, Vite, Three.js, Web Crypto, hash-wasm, the noble and scure libraries, qrcode.react and Lucide. The app bundles its fonts locally. See the [commit history](https://github.com/AbraHamAHamster/lattice-wallet/commits/main/) for implementation details.
+Built with React, TypeScript, Vite, Three.js, Web Crypto, hash-wasm, the noble and scure libraries, qrcode.react and Lucide. The app bundles its fonts locally. See the [commit history](https://github.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC/commits/main/) for implementation details.

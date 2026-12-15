@@ -6,7 +6,7 @@ import type { DialogType } from './Dialogs'
 import type { Wallet } from './vault'
 
 export type Page = 'generator' | 'portfolio' | 'send' | 'security'
-export const repo = 'https://github.com/AbraHamAHamster/lattice-wallet'
+export const repo = 'https://github.com/AbraHamAHamster/Post-Quantum-Proof-Wallets-BTC'
 export const nav = [
   ['generator', 'Generator'],
   ['portfolio', 'Portfolio'],
