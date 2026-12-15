@@ -8,6 +8,14 @@ A Bitcoin Testnet4 wallet with an interactive 3D coin, encrypted local wallets, 
 
 [View the phone layout](docs/generator-mobile.png)
 
+## Open the website without a server
+
+[Download the standalone wallet ZIP](https://raw.githubusercontent.com/AbraHamAHamster/lattice-wallet/main/docs/Lattice-Testnet4.zip), extract it, and open **Lattice-Testnet4.html** in a desktop browser. The interface, fonts and interactive coin are bundled. No install or sign-in is needed. Balance checks and payment broadcasts still require internet access.
+
+Use this copy for Testnet4 experiments only. Browser storage for local files varies by browser and location. Export an encrypted backup and keep any key file separately before moving the file or clearing browser data. If your browser blocks local files, use the local server below.
+
+Run `npm run build:standalone` after `npm ci` to regenerate the ZIP from source.
+
 ## Try it locally
 
 Use Node.js 24 and npm. No account, API token, extension or external wallet is required.

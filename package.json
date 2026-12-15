@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
+    "build:standalone": "npm run check && node scripts/standalone.mjs",
     "build": "npm run check && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "preview": "vite preview",
@@ -36,6 +37,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
+    "fflate": "0.8.4",
     "prettier": "3.10.3",
     "typescript": "7.0.2",
     "vite": "8.4.3"
